@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Aania — I'm Truly Sorry</title>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           CSS Variables & Theme Palette
+           ========================================================================== */
+        :root {
+            --bg-cream: #FFFBF7;
+            --bg-blush: #FCEEE9;
+            --bg-lavender: #F3EFFA;
+            --card-surface: rgba(255, 255, 255, 0.88);
+            --card-border: rgba(232, 180, 184, 0.45);
+            
+            --text-primary: #3A2E39;
+            --text-secondary: #6E5D6B;
+            --text-muted: #9C8A98;
+            
+            --accent-rose: #D97B84;
+            --accent-rose-hover: #C4636D;
+            --accent-gold: #D4A359;
+            --accent-gold-light: #F7EAD2;
+            --accent-lavender: #9B89B3;
+            
+            --shadow-soft: 0 18px 45px -12px rgba(92, 64, 84, 0.12);
+            --shadow-card: 0 10px 25px -5px rgba(92, 64, 84, 0.08);
+            
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --transition-smooth: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ==========================================================================
+           Reset & Base Styles
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--bg-cream) 0%, var(--bg-blush) 52%, var(--bg-lavender) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ==========================================================================
+           Ambient Floating Particles Canvas
+           ========================================================================== */
+        #ambient-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #celebration-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* ==========================================================================
+           Layout Container
+           ========================================================================== */
+        .app-wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* ==========================================================================
+           1. Opening Envelope / Intro Screen
+           ========================================================================== */
+        .intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 82vh;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .intro-screen.hidden {
+            display: none;
+        }
+
+        .intro-screen.fade-out {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.97);
+        }
+
+        .envelope-card {
+            background: var(--card-surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 3rem 2rem;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .envelope-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 55px -12px rgba(217, 123, 132, 0.22);
+            border-color: var(--accent-rose);
+        }
+
+        .envelope-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--accent-rose), var(--accent-gold), var(--accent-lavender));
+        }
+
+        /* Animated Wax Seal & Envelope Graphic */
+        .envelope-visual {
+            width: 110px;
+            height: 82px;
+            margin: 0 auto 1.75rem;
+            position: relative;
+            background: linear-gradient(145deg, #F9E3DF, #F3D1CA);
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(217, 123, 132, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.4s ease;
+        }
+
+        .envelope-card:hover .envelope-visual {
+            transform: scale(1.06) rotate(-2deg);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 55px solid transparent;
+            border-right: 55px solid transparent;
+            border-top: 46px solid #EBC1B9;
+            border-radius: 12px 12px 0 0;
+            transform-origin: top;
+            transition: transform 0.5s ease;
+        }
+
+        .envelope-card:hover .envelope-flap {
+            transform: rotateX(25deg);
+        }
+
+        .wax-seal {
+            width: 36px;
+            height: 36px;
+            background: radial-gradient(circle at 30% 30%, #E58D96, #B8525C);
+            border-radius: 50%;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFF9F5;
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(184, 82, 92, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+            animation: pulseSeal 2.6s infinite ease-in-out;
+        }
+
+        @keyframes pulseSeal {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .recipient-tag {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent-rose);
+            background: rgba(217, 123, 132, 0.12);
+            padding: 0.35rem 0.95rem;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+        }
+
+        .intro-title {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.65rem;
+            line-height: 1.25;
+        }
+
+        .intro-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .open-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-rose), #C96A73);
+            color: #FFFFFF;
+            border: none;
+            padding: 0.9rem 1.85rem;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(217, 123, 132, 0.3);
+            transition: var(--transition-smooth);
+        }
+
+        .envelope-card:hover .open-btn {
+            background: linear-gradient(135deg, #C96A73, #B55861);
+            transform: scale(1.03);
+        }
+
+        /* ==========================================================================
+           2. Main Letter Experience
+           ========================================================================== */
+        .main-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .main-content.visible {
+            display: block;
+        }
+
+        .main-content.fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-card {
+            background: var(--card-surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 2.25rem 2rem;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 1.75rem;
+            position: relative;
+        }
+
+        /* Header & Edit Controls */
+        .letter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px dashed rgba(217, 123, 132, 0.3);
+        }
+
+        .letter-date {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .letter-greeting {
+            font-family: var(--font-serif);
+            font-size: 1.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .letter-greeting span {
+            color: var(--accent-rose);
+            font-style: italic;
+        }
+
+        .edit-toggle-btn {
+            background: transparent;
+            border: 1px solid rgba(156, 138, 152, 0.35);
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.25s ease;
+        }
+
+        .edit-toggle-btn:hover {
+            background: rgba(217, 123, 132, 0.08);
+            border-color: var(--accent-rose);
+            color: var(--accent-rose);
+        }
+
+        .edit-toggle-btn.active {
+            background: var(--accent-rose);
+            color: #fff;
+            border-color: var(--accent-rose);
+        }
+
+        /* Letter Body */
+        .letter-body {
+            font-size: 1.03rem;
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+
+        .letter-body p {
+            margin-bottom: 1.15rem;
+        }
+
+        .letter-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .letter-editor {
+            width: 100%;
+            min-height: 240px;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid var(--accent-rose);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.2rem;
+            resize: vertical;
+            outline: none;
+            display: none;
+        }
+
+        .edit-hint {
+            display: none;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 0.6rem;
+        }
+
+        .letter-signoff {
+            margin-top: 1.75rem;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================================================
+           3. Interactive Peace Offerings / Memory Flip Cards
+           ========================================================================== */
+        .section-heading-wrap {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-eyebrow {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--accent-gold);
+            display: block;
+            margin-bottom: 0.35rem;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.55rem;
+            color: var(--text-primary);
+        }
+
+        .section-sub {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 560px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .section-card {
+                padding: 1.75rem 1.35rem;
+            }
+        }
+
+        .flip-card {
+            background-color: transparent;
+            height: 175px;
+            perspective: 1000px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(232, 180, 184, 0.35);
+        }
+
+        .flip-card-front {
+            background: linear-gradient(145deg, #FFFFFF, #FDF6F3);
+        }
+
+        .flip-card:hover .flip-card-front {
+            border-color: var(--accent-rose);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .card-front-title {
+            font-family: var(--font-serif);
+            font-size: 1.12rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .card-tap-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .flip-card-back {
+            background: linear-gradient(145deg, #FDF2F4, #F4EFFB);
+            transform: rotateY(180deg);
+            border-color: var(--accent-lavender);
+        }
+
+        .card-back-text {
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        /* ==========================================================================
+           4. Forgiveness Interaction Section
+           ========================================================================== */
+        .forgiveness-box {
+            text-align: center;
+            padding: 2.5rem 1.75rem;
+            background: linear-gradient(160deg, rgba(255,255,255,0.94), rgba(252,238,233,0.92));
+        }
+
+        .forgiveness-question {
+            font-family: var(--font-serif);
+            font-size: 1.75rem;
+            color: var(--text-primary);
+            margin-bottom: 0.65rem;
+        }
+
+        .empathy-message {
+            min-height: 1.6rem;
+            font-size: 0.96rem;
+            color: var(--accent-rose);
+            font-weight: 500;
+            margin-bottom: 1.65rem;
+            transition: opacity 0.3s ease;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .btn-forgive {
+            background: linear-gradient(135deg, var(--accent-rose), #C4636D);
+            color: #FFFFFF;
+            border: none;
+            padding: 0.95rem 1.9rem;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(217, 123, 132, 0.32);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-forgive:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 14px 28px rgba(217, 123, 132, 0.42);
+        }
+
+        .btn-thinking {
+            background: #FFFFFF;
+            color: var(--text-secondary);
+            border: 1.5px solid rgba(156, 138, 152, 0.38);
+            padding: 0.9rem 1.55rem;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-thinking:hover {
+            border-color: var(--accent-lavender);
+            color: var(--text-primary);
+            background: #FAF8FC;
+        }
+
+        /* ==========================================================================
+           Celebration & Peace Treaty Voucher State
+           ========================================================================== */
+        .celebration-state {
+            display: none;
+            animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .celebration-state.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .celebration-badge {
+            font-size: 2.6rem;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+            animation: bounceGentle 1.8s infinite ease-in-out;
+        }
+
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .celebration-title {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .celebration-text {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            max-width: 480px;
+            margin: 0 auto 1.75rem;
+        }
+
+        /* Peace Treaty Voucher */
+        .voucher-card {
+            background: linear-gradient(135deg, #FFFDF9, #FDF5E8);
+            border: 2px dashed var(--accent-gold);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(212, 163, 89, 0.14);
+        }
+
+        .voucher-header {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            margin-bottom: 0.35rem;
+        }
+
+        .voucher-title {
+            font-family: var(--font-serif);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+        }
+
+        .voucher-desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.15rem;
+        }
+
+        .btn-claim {
+            background: linear-gradient(135deg, var(--accent-gold), #C28F42);
+            color: #FFFFFF;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 999px;
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 16px rgba(212, 163, 89, 0.28);
+        }
+
+        .btn-claim:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 163, 89, 0.38);
+        }
+
+        .btn-claim:disabled {
+            background: #7A9E7E;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        /* Toast Notification */
+        .toast-banner {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: #FFFBF7;
+            padding: 0.75rem 1.4rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+            z-index: 200;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Soft Floating Petals/Sparkles Canvas -->
+    <canvas id="ambient-canvas"></canvas>
+    <!-- Celebration Hearts & Confetti Canvas -->
+    <canvas id="celebration-canvas"></canvas>
+
+    <div class="app-wrapper">
+        
+        <!-- ======================================================================
+             1. OPENING ENVELOPE / INTRO SCREEN
+             ====================================================================== -->
+        <section class="intro-screen" id="introScreen">
+            <div class="envelope-card" id="openEnvelopeTrigger" role="button" tabindex="0" aria-label="Open apology letter for Aania">
+                <div class="envelope-visual">
+                    <div class="envelope-flap"></div>
+                    <div class="wax-seal">A</div>
+                </div>
+                <span class="recipient-tag">Personal Note</span>
+                <h1 class="intro-title">For Aania</h1>
+                <p class="intro-subtitle">I have something important I need to say from the heart…</p>
+                <button type="button" class="open-btn">
+                    <span>Open Letter</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"></path>
+                        <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             2. MAIN DIGITAL LETTER EXPERIENCE
+             ====================================================================== -->
+        <main class="main-content" id="mainContent">
+            
+            <!-- Heartfelt Apology Letter Card -->
+            <article class="section-card">
+                <div class="letter-header">
+                    <div>
+                        <span class="letter-date" id="currentDate">A quiet note, just for you</span>
+                        <h2 class="letter-greeting">Dear <span>Aania</span>,</h2>
+                    </div>
+                    <button type="button" class="edit-toggle-btn" id="editToggleBtn" title="Personalize this message">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                        </svg>
+                        <span id="editBtnLabel">Edit Message</span>
+                    </button>
+                </div>
+
+                <!-- Read Mode Content -->
+                <div class="letter-body" id="letterDisplay">
+                    <p>I’ve been thinking a lot about things lately, and I wanted to reach out properly—without rushing, and without making any excuses—to tell you how genuinely sorry I am.</p>
+                    <p>You deserve thoughtfulness, patience, and someone who shows up the way a true friend should. I messed up, and I hate knowing that my actions or words let you down or hurt you.</p>
+                    <p>Your friendship means more to me than my pride ever could. Having you in my life brings so much warmth, laughter, and perspective, and I never want to take that for granted.</p>
+                    <p>I’m learning from this, and I want to do better—not just by saying sorry, but by proving it in the way I listen and care going forward.</p>
+                </div>
+
+                <!-- Edit Mode Textarea -->
+                <textarea class="letter-editor" id="letterEditor" aria-label="Edit your apology message"></textarea>
+                <p class="edit-hint" id="editHint">Tip: Separate paragraphs with a blank line. Click "Save Note" when you're ready.</p>
+
+                <div class="letter-signoff">
+                    Always rooting for you,<br>
+                    Your friend 💛
+                </div>
+            </article>
+
+            <!-- 3. Interactive Peace Offerings & Appreciation Cards -->
+            <section class="section-card">
+                <div class="section-heading-wrap">
+                    <span class="section-eyebrow">Little Promises</span>
+                    <h3 class="section-title">Peace Offerings & Reminders</h3>
+                    <p class="section-sub">Tap each card to flip it over</p>
+                </div>
+
+                <div class="cards-grid">
+                    <!-- Card 1 -->
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card: Coffee or Boba on me">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <span class="card-icon">🧋</span>
+                                <h4 class="card-front-title">Treats On Me</h4>
+                                <span class="card-tap-hint">Tap to reveal</span>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="card-back-text">Your favorite coffee, boba, or comfort dessert—completely on me whenever you say the word.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card: A listening ear anytime">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <span class="card-icon">🌷</span>
+                                <h4 class="card-front-title">All Ears, Always</h4>
+                                <span class="card-tap-hint">Tap to reveal</span>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="card-back-text">If you want to vent, talk things through, or just sit in silence, I’m here to listen—zero defensiveness.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card: No more excuses">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <span class="card-icon">✨</span>
+                                <h4 class="card-front-title">No More Excuses</h4>
+                                <span class="card-tap-hint">Tap to reveal</span>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="card-back-text">I own my mistake completely. Better communication and genuine effort—starting right now.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card: Why I value you">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <span class="card-icon">🤍</span>
+                                <h4 class="card-front-title">Why You Matter</h4>
+                                <span class="card-tap-hint">Tap to reveal</span>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="card-back-text">Your kindness, your humor, and the way you care about people make you irreplaceable, Aania.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. The Forgiveness Interaction -->
+            <section class="section-card forgiveness-box" id="forgivenessCard">
+                
+                <!-- Question State -->
+                <div id="questionState">
+                    <h3 class="forgiveness-question">Do you forgive me, Aania?</h3>
+                    <p class="empathy-message" id="empathyText">No pressure at all—take a moment whenever you’re ready.</p>
+                    
+                    <div class="button-group">
+                        <button type="button" class="btn-forgive" id="yesForgiveBtn">
+                            Yes, I forgive you 💛
+                        </button>
+                        <button type="button" class="btn-thinking" id="stillThinkingBtn">
+                            Still thinking about it...
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Celebration State -->
+                <div class="celebration-state" id="celebrationState">
+                    <div class="celebration-badge">🥹💛</div>
+                    <h3 class="celebration-title">Thank you so much, Aania!</h3>
+                    <p class="celebration-text">
+                        It genuinely means the world to me. I promise to cherish our friendship and be the friend you deserve.
+                    </p>
+
+                    <div class="voucher-card">
+                        <div class="voucher-header">Official Peace Treaty</div>
+                        <h4 class="voucher-title">1× Big Hug & Treat Pass</h4>
+                        <p class="voucher-desc">Redeemable anytime by Aania for one heartfelt hug, zero drama, and snacks of her choice.</p>
+                        <button type="button" class="btn-claim" id="claimVoucherBtn">Claim Peace Treaty ✨</button>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Subtle Feedback Toast -->
+    <div class="toast-banner" id="toastBanner"></div>
+
+    <script>
+        /* ==========================================================================
+           1. Opening Envelope Transition
+           ========================================================================== */
+        const introScreen = document.getElementById('introScreen');
+        const openEnvelopeTrigger = document.getElementById('openEnvelopeTrigger');
+        const mainContent = document.getElementById('mainContent');
+
+        function openLetter() {
+            introScreen.classList.add('fade-out');
+            setTimeout(() => {
+                introScreen.classList.add('hidden');
+                mainContent.classList.add('visible');
+                // Trigger reflow before adding fade-in class
+                void mainContent.offsetWidth;
+                mainContent.classList.add('fade-in');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 520);
+        }
+
+        openEnvelopeTrigger.addEventListener('click', openLetter);
+        openEnvelopeTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openLetter();
+            }
+        });
+
+        /* ==========================================================================
+           2. Editable Letter Functionality
+           ========================================================================== */
+        const editToggleBtn = document.getElementById('editToggleBtn');
+        const editBtnLabel = document.getElementById('editBtnLabel');
+        const letterDisplay = document.getElementById('letterDisplay');
+        const letterEditor = document.getElementById('letterEditor');
+        const editHint = document.getElementById('editHint');
+        let isEditing = false;
+
+        // Populate current friendly date
+        const dateEl = document.getElementById('currentDate');
+        const today = new Date();
+        dateEl.textContent = today.toLocaleDateString('en-US', {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        editToggleBtn.addEventListener('click', () => {
+            if (!isEditing) {
+                // Switch to Edit Mode
+                const paragraphs = Array.from(letterDisplay.querySelectorAll('p'))
+                    .map(p => p.textContent.trim())
+                    .join('\n\n');
+                letterEditor.value = paragraphs;
+                letterDisplay.style.display = 'none';
+                letterEditor.style.display = 'block';
+                editHint.style.display = 'block';
+                editBtnLabel.textContent = 'Save Note';
+                editToggleBtn.classList.add('active');
+                letterEditor.focus();
+                isEditing = true;
+            } else {
+                // Save & Switch back to Read Mode
+                const rawText = letterEditor.value.trim();
+                if (rawText.length > 0) {
+                    const updatedParagraphs = rawText
+                        .split(/\n\s*\n/)
+                        .map(line => line.trim())
+                        .filter(Boolean);
+                    
+                    letterDisplay.innerHTML = updatedParagraphs
+                        .map(text => `<p>${escapeHTML(text)}</p>`)
+                        .join('');
+                }
+                letterEditor.style.display = 'none';
+                editHint.style.display = 'none';
+                letterDisplay.style.display = 'block';
+                editBtnLabel.textContent = 'Edit Message';
+                editToggleBtn.classList.remove('active');
+                isEditing = false;
+                showToast('Personal note updated ✨');
+            }
+        });
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /* ==========================================================================
+           3. Interactive Peace Offering Flip Cards
+           ========================================================================== */
+        const flipCards = document.querySelectorAll('.flip-card');
+        flipCards.forEach(card => {
+            card.addEventListener('click', () => {
+                card.classList.toggle('flipped');
+            });
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    card.classList.toggle('flipped');
+                }
+            });
+        });
+
+        /* ==========================================================================
+           4. Playful & Empathetic Forgiveness Interaction
+           ========================================================================== */
+        const yesForgiveBtn = document.getElementById('yesForgiveBtn');
+        const stillThinkingBtn = document.getElementById('stillThinkingBtn');
+        const empathyText = document.getElementById('empathyText');
+        const questionState = document.getElementById('questionState');
+        const celebrationState = document.getElementById('celebrationState');
+        const claimVoucherBtn = document.getElementById('claimVoucherBtn');
+
+        const empatheticResponses = [
+            "Take all the time you need, Aania. Your feelings come first.",
+            "No rush at all—I'll wait right here with your favorite snacks 🧋",
+            "I completely understand. Whenever you're ready to talk, I'm here.",
+            "Zero pressure, Aania. Just knowing you read this means a lot.",
+            "Take a deep breath—I'm not going anywhere, and I'm still rooting for you 💛"
+        ];
+
+        let thinkingClicks = 0;
+        let yesScale = 1;
+
+        stillThinkingBtn.addEventListener('click', () => {
+            // Cycle empathetic message smoothly
+            empathyText.style.opacity = '0';
+            setTimeout(() => {
+                empathyText.textContent = empatheticResponses[thinkingClicks % empatheticResponses.length];
+                empathyText.style.opacity = '1';
+                thinkingClicks++;
+            }, 180);
+
+            // Gently make the "Yes" button slightly warmer/larger without hiding or forcing
+            if (yesScale < 1.24) {
+                yesScale += 0.05;
+                yesForgiveBtn.style.transform = `scale(${yesScale})`;
+            }
+        });
+
+        yesForgiveBtn.addEventListener('click', () => {
+            questionState.style.display = 'none';
+            celebrationState.classList.add('active');
+            launchCelebrationBurst();
+        });
+
+        claimVoucherBtn.addEventListener('click', () => {
+            claimVoucherBtn.textContent = 'Claimed by Aania ✓ 💛';
+            claimVoucherBtn.disabled = true;
+            launchCelebrationBurst();
+            showToast('Peace Treaty officially claimed! Screenshot or tell your friend 💛');
+        });
+
+        /* ==========================================================================
+           Toast Helper
+           ========================================================================== */
+        const toastBanner = document.getElementById('toastBanner');
+        let toastTimeout;
+
+        function showToast(message) {
+            toastBanner.textContent = message;
+            toastBanner.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastBanner.classList.remove('show');
+            }, 3400);
+        }
+
+        /* ==========================================================================
+           5. Ambient Background Particles & Celebration Confetti
+           ========================================================================== */
+        const ambientCanvas = document.getElementById('ambient-canvas');
+        const ambientCtx = ambientCanvas.getContext('2d');
+
+        const celebCanvas = document.getElementById('celebration-canvas');
+        const celebCtx = celebCanvas.getContext('2d');
+
+        let width, height;
+
+        function resizeCanvases() {
+            width = ambientCanvas.width = celebCanvas.width = window.innerWidth;
+            height = ambientCanvas.height = celebCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        // Soft floating petals/sparkles
+        const ambientParticles = Array.from({ length: 28 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 4 + 2,
+            speedY: Math.random() * 0.45 + 0.15,
+            speedX: (Math.random() - 0.5) * 0.35,
+            alpha: Math.random() * 0.45 + 0.15,
+            color: ['#E8A5AC', '#DFB678', '#B8A6D1', '#F5CAC3'][Math.floor(Math.random() * 4)]
+        }));
+
+        function animateAmbient() {
+            ambientCtx.clearRect(0, 0, width, height);
+            for (const p of ambientParticles) {
+                p.y -= p.speedY;
+                p.x += p.speedX;
+                if (p.y < -10) {
+                    p.y = height + 10;
+                    p.x = Math.random() * width;
+                }
+                if (p.x < -10) p.x = width + 10;
+                if (p.x > width + 10) p.x = -10;
+
+                ambientCtx.beginPath();
+                ambientCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ambientCtx.fillStyle = p.color;
+                ambientCtx.globalAlpha = p.alpha;
+                ambientCtx.fill();
+            }
+            ambientCtx.globalAlpha = 1;
+            requestAnimationFrame(animateAmbient);
+        }
+        animateAmbient();
+
+        // Celebration Confetti & Hearts
+        let confettiPieces = [];
+        let celebAnimating = false;
+
+        function launchCelebrationBurst() {
+            const colors = ['#D97B84', '#D4A359', '#9B89B3', '#F4ACB7', '#FFE5D9'];
+            const shapes = ['heart', 'circle', 'petal'];
+
+            for (let i = 0; i < 85; i++) {
+                confettiPieces.push({
+                    x: width / 2 + (Math.random() - 0.5) * 180,
+                    y: height * 0.62,
+                    vx: (Math.random() - 0.5) * 11,
+                    vy: -(Math.random() * 9 + 5),
+                    gravity: 0.22,
+                    size: Math.random() * 7 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    shape: shapes[Math.floor(Math.random() * shapes.length)],
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.15,
+                    alpha: 1
+                });
+            }
+
+            if (!celebAnimating) {
+                celebAnimating = true;
+                animateCelebration();
+            }
+        }
+
+        function drawHeart(ctx, x, y, size) {
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(x, y + topCurveHeight);
+            ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+            ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.4, x, y + size);
+            ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.4, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+            ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function animateCelebration() {
+            celebCtx.clearRect(0, 0, width, height);
+            confettiPieces.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.99;
+                p.rotation += p.rotSpeed;
+                if (p.vy > 0) p.alpha -= 0.012;
+
+                celebCtx.save();
+                celebCtx.globalAlpha = Math.max(0, p.alpha);
+                celebCtx.fillStyle = p.color;
+                celebCtx.translate(p.x, p.y);
+                celebCtx.rotate(p.rotation);
+
+                if (p.shape === 'heart') {
+                    drawHeart(celebCtx, 0, -p.size / 2, p.size * 1.4);
+                } else if (p.shape === 'petal') {
+                    celebCtx.beginPath();
+                    celebCtx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+                    celebCtx.fill();
+                } else {
+                    celebCtx.beginPath();
+                    celebCtx.arc(0, 0, p.size * 0.6, 0, Math.PI * 2);
+                    celebCtx.fill();
+                }
+                celebCtx.restore();
+
+                if (p.alpha <= 0 || p.y > height + 30) {
+                    confettiPieces.splice(index, 1);
+                }
+            });
+
+            if (confettiPieces.length > 0) {
+                requestAnimationFrame(animateCelebration);
+            } else {
+                celebAnimating = false;
+            }
+        }
+    </script>
+</body>
+</html>
